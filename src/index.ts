@@ -1,7 +1,8 @@
 import { join } from "node:path";
 import type { AgentMessage } from "@earendil-works/pi-agent-core";
 import { type ExtensionAPI, type ExtensionContext, getAgentDir } from "@earendil-works/pi-coding-agent";
-import { meterLine } from "./meter.ts";
+import { configuredThreshold } from "./compaction.ts";
+import { meterLine, meterStatus } from "./meter.ts";
 import { freehandPrompt } from "./prompt.ts";
 import { applyEdit, type Edit, EditableIds, TranscriptView } from "./transcript.ts";
 
@@ -25,7 +26,7 @@ export default function freehand(pi: ExtensionAPI) {
 		enabled = on;
 		pending = undefined;
 		view?.adopt();
-		ctx.ui.setStatus(MESSAGE_TYPE, on ? "freehand" : undefined);
+		ctx.ui.setStatus(MESSAGE_TYPE, on ? ctx.ui.theme.fg("dim", "freehand") : undefined);
 	};
 
 	pi.on("session_start", (_event, ctx) => {
@@ -64,8 +65,10 @@ export default function freehand(pi: ExtensionAPI) {
 		const lines = edits.map((e) => e.note);
 		for (const line of lines) ctx.ui.notify(line.replace("[harness] ", "freehand: "), "info");
 		if (event.outcome === "completed") {
-			const meter = meterLine(ctx.sessionManager.getBranch(), startedAt(ctx), ctx.model?.contextWindow);
-			ctx.ui.setStatus(MESSAGE_TYPE, meter.replace("[harness] ", ""));
+			const threshold = configuredThreshold(pi.getSettings(), ctx.model);
+			const meter = meterLine(ctx.sessionManager.getBranch(), startedAt(ctx), ctx.model?.contextWindow, threshold);
+			const status = meterStatus(ctx.sessionManager.getBranch(), startedAt(ctx), ctx.model?.contextWindow, threshold);
+			ctx.ui.setStatus(MESSAGE_TYPE, ctx.ui.theme.fg("dim", status));
 			// After a final reply, a message would follow the reply that Pi shows and prints as the answer.
 			if (event.toolResults.length > 0) lines.push(meter);
 		}
@@ -74,9 +77,11 @@ export default function freehand(pi: ExtensionAPI) {
 		return { entries: [...event.entries, ...edits.flatMap((e) => e.drafts), note] };
 	});
 
-	// The model manages its own context: no compaction at a fixed threshold.
-	pi.on("session_before_compact", (event) => {
-		if (enabled && event.reason === "threshold") return { cancel: true };
+	// The model manages its own context: no compaction at Pi's default threshold.
+	// A threshold the person configured (compaction.reserveTokens, globally or per model) still applies.
+	pi.on("session_before_compact", (event, ctx) => {
+		if (!enabled || event.reason !== "threshold") return;
+		if (configuredThreshold(pi.getSettings(), ctx.model) === undefined) return { cancel: true };
 	});
 
 	pi.registerCommand("freehand", {

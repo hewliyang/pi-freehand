@@ -28,9 +28,36 @@ function totals(branch: SessionEntry[]): Totals {
 	return t;
 }
 
-export function meterLine(branch: SessionEntry[], startedAt: number, contextWindow: number | undefined): string {
+const short = (n: number) =>
+	n >= 1e6 ? `${+(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${+(n / 1e3).toFixed(1)}k` : `${Math.round(n)}`;
+
+/** Compact footer status: Pi's own footer already shows tokens and cost, so only what it lacks. */
+export function meterStatus(
+	branch: SessionEntry[],
+	startedAt: number,
+	contextWindow: number | undefined,
+	compactAt?: number,
+): string {
 	const t = totals(branch);
-	const window = contextWindow ? ` / ${fmt(contextWindow)}` : "";
+	const limit = compactAt ?? contextWindow;
+	const minutes = Math.round((Date.now() - startedAt) / 60000);
+	const elapsed = minutes >= 60 ? `${Math.floor(minutes / 60)}h${minutes % 60}m` : `${minutes}m`;
+	return [`freehand`, `turn ${t.turns}`, `ctx ${short(t.context)}${limit ? `/${short(limit)}` : ""}`, elapsed].join(" · ");
+}
+
+export function meterLine(
+	branch: SessionEntry[],
+	startedAt: number,
+	contextWindow: number | undefined,
+	compactAt?: number,
+): string {
+	const t = totals(branch);
+	const window =
+		compactAt !== undefined
+			? ` / ${fmt(compactAt)} (auto-compacts there; window ${fmt(contextWindow ?? 0)})`
+			: contextWindow
+				? ` / ${fmt(contextWindow)}`
+				: "";
 	const minutes = ((Date.now() - startedAt) / 60000).toFixed(1);
 	return (
 		`[harness] turn ${t.turns} | context ${fmt(t.context)}${window} tokens | total in ${fmt(t.input)} ` +
