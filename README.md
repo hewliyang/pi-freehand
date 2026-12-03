@@ -2,13 +2,15 @@
 
 [Freehand](https://github.com/microsoft/FreeHand) for [Pi](https://github.com/earendil-works/pi): a short descriptive prompt, a usage meter after each turn, and a context the model edits itself. Pi's tools stay as they are.
 
-![A real session log: the model trims a 31,825-token tool result through transcript.json](docs/freehand-trace.svg)
+![A real session log: the model trims a 20,285-char tool result by editing transcript.json, and the meter reports the cache cost](docs/freehand-trace.svg)
 
 ## Install
 
 ```bash
-pi install ./pi-freehand        # or for one session: pi -e ./pi-freehand
+pi install git:github.com/hewliyang/pi-freehand
 ```
+
+For one session from a local clone: `pi -e ./pi-freehand`. To uninstall: `pi remove git:github.com/hewliyang/pi-freehand`.
 
 ## What it changes
 
