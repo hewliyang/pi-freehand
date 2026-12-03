@@ -1,0 +1,19 @@
+{
+  "name": "pi-freehand",
+  "version": "0.1.0",
+  "description": "Freehand for Pi: a descriptive prompt, a per-turn meter and a context the model edits itself",
+  "type": "module",
+  "keywords": [
+    "pi-package"
+  ],
+  "license": "MIT",
+  "pi": {
+    "extensions": [
+      "./src/index.ts"
+    ]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-ai": "*"
+  }
+}
