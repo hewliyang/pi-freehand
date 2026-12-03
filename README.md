@@ -18,7 +18,16 @@ Pi keeps its own tools (codemode included). Only the harness changes:
 pi install ./pi-freehand        # or: pi -e ./pi-freehand
 ```
 
-`/freehand` shows the transcript path.
+## On and off
+
+Freehand is on in every session while the extension is loaded.
+
+- `/freehand` toggles it for the current session; `/freehand on`, `/freehand off` and `/freehand status` are explicit.
+- The choice is stored in the session (a `freehand-state` entry), so a resumed session keeps it.
+- Off restores Pi's own prompt and compaction, and stops the transcript file and the meter. Edits already stored stay.
+- To turn it off everywhere, remove the extension (`pi remove ./pi-freehand`) or load it only when you want it (`pi -e ./pi-freehand`).
+
+A switch in the middle of a session reaches the model as a system-prompt patch after the earlier prompt, as Pi does for any prompt change. For a clean start, switch before the first message or start a new session.
 
 ## The transcript file
 
