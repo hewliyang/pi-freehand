@@ -9,7 +9,8 @@ Pi keeps its own tools (codemode included). Only the harness changes:
 | `prompt.md` of about 200 words, no rules | Replaces Pi's preamble, tools, rules and docs sections. Pi's AGENTS.md, skills and cwd sections stay |
 | `transcript.json`: the next request's input, editable | `~/.pi/agent/freehand/<session-id>/transcript.json`, written before each request |
 | An edited transcript is what gets sent next | At each `turn_end`, the edit becomes Pi `context_edit` entries |
-| A meter line after each turn | A hidden `custom_message` (`customType: "freehand"`) after each turn that called a tool, and the footer status. After a final reply, it is in the footer only, so the reply stays the last message |
+| A meter line after each turn | A hidden `custom_message` (`customType: "freehand"`) after each turn that called a tool, and the footer status. After a final reply, it is in the footer only, so the reply stays the last message. It ends with the last request's cache hit rate and cache write, and flags the first request after a transcript edit |
+| Prompt-cache breakpoints where the last requests ended (Claude) | On `anthropic-messages` models, `before_provider_request` adds up to 2 breakpoints at the ends of earlier requests whose prefix is unchanged, freeing slots from the tools and the first OAuth system block. An edit more than ~20 blocks back then re-caches from the last unedited request, not from the system prompt |
 | No threshold compaction | Pi's default threshold compaction is cancelled. A `compaction.reserveTokens` you set in settings (globally or in `compaction.modelOverrides`) is respected, and the meter shows that point. `/compact` and overflow recovery still work |
 
 ## Install
