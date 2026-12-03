@@ -53,7 +53,8 @@ export default function freehand(pi: ExtensionAPI) {
 		if (event.outcome === "completed") {
 			const meter = meterLine(ctx.sessionManager.getBranch(), startedAt(ctx), ctx.model?.contextWindow);
 			ctx.ui.setStatus(MESSAGE_TYPE, meter.replace("[harness] ", ""));
-			lines.push(meter);
+			// After a final reply, a message would follow the reply that Pi shows and prints as the answer.
+			if (event.toolResults.length > 0) lines.push(meter);
 		}
 		if (!lines.length) return;
 		const note = { type: "custom_message" as const, customType: MESSAGE_TYPE, content: lines.join("\n"), display: false };

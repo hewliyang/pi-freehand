@@ -9,7 +9,7 @@ Pi keeps its own tools (codemode included). Only the harness changes:
 | `prompt.md` of about 200 words, no rules | Replaces Pi's preamble, tools, rules and docs sections. Pi's AGENTS.md, skills and cwd sections stay |
 | `transcript.json`: the next request's input, editable | `~/.pi/agent/freehand/<session-id>/transcript.json`, written before each request |
 | An edited transcript is what gets sent next | At each `turn_end`, the edit becomes Pi `context_edit` entries |
-| A meter line after each turn | A hidden `custom_message` (`customType: "freehand"`) after each turn, and the footer status |
+| A meter line after each turn | A hidden `custom_message` (`customType: "freehand"`) after each turn that called a tool, and the footer status. After a final reply, it is in the footer only, so the reply stays the last message |
 | No threshold compaction | Pi's threshold compaction is cancelled. `/compact` and overflow recovery still work |
 
 ## Install
