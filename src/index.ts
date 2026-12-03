@@ -2,6 +2,7 @@ import { join } from "node:path";
 import type { AgentMessage } from "@earendil-works/pi-agent-core";
 import { type ExtensionAPI, type ExtensionContext, getAgentDir } from "@earendil-works/pi-coding-agent";
 import { CacheBreakpoints } from "./cache.ts";
+import { ChatTrim } from "./chat-trim.ts";
 import { configuredThreshold } from "./compaction.ts";
 import { meterLine, meterStatus } from "./meter.ts";
 import { freehandPrompt } from "./prompt.ts";
@@ -17,6 +18,8 @@ export default function freehand(pi: ExtensionAPI) {
 	// The next completed request is the first to carry a transcript edit; its cache write is reported.
 	let editInRequest = false;
 	const breakpoints = new CacheBreakpoints();
+	// No compaction means Pi's chat view never clears; keep it bounded so the TUI stays responsive.
+	const chatTrim = new ChatTrim();
 
 	const transcriptPath = (ctx: ExtensionContext) =>
 		join(getAgentDir(), "freehand", ctx.sessionManager.getSessionId(), "transcript.json");
@@ -40,6 +43,7 @@ export default function freehand(pi: ExtensionAPI) {
 			.findLast((e) => e.type === "custom" && e.customType === STATE_TYPE);
 		const on = saved?.type === "custom" ? (saved.data as { enabled?: boolean })?.enabled !== false : true;
 		setEnabled(on, ctx);
+		chatTrim.attach(ctx, () => enabled);
 	});
 
 	pi.on("before_agent_start", (event, ctx) => {
